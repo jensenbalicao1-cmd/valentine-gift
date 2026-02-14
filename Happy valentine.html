@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Valentine Gift</title>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+  body {
+    margin: 0;
+    height: 100vh;
+    overflow: hidden;
+    font-family: 'Press Start 2P', cursive;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+    transition: background 1s ease;
+  }
+  h1, h2 {
+    color: white;
+    text-shadow: 2px 2px 8px #ff3366;
+  }
+  .heart {
+    position: absolute;
+    font-size: 2em;
+    color: red;
+    animation: floatHeart 6s linear infinite;
+  }
+  @keyframes floatHeart {
+    0% { transform: translateY(100vh) scale(0.5); opacity: 0; }
+    50% { opacity: 1; }
+    100% { transform: translateY(-10vh) scale(1.2); opacity: 0; }
+  }
+  .gif-container img {
+    width: 250px;
+    border-radius: 15px;
+    box-shadow: 0 0 20px pink;
+    animation: pulse 3s infinite;
+  }
+  @keyframes pulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+    100% { transform: scale(1); }
+  }
+  .next-btn {
+    margin-top: 30px;
+    padding: 12px 24px;
+    background: #ff6699;
+    color: white;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 1.2em;
+    font-family: 'Press Start 2P', cursive;
+    box-shadow: 0 0 15px #ff3366;
+    transition: transform 0.3s;
+  }
+  .next-btn:hover {
+    transform: scale(1.1);
+    background: #ff3366;
+  }
+  .yes-no-container {
+    display: flex;
+    gap: 30px;
+    margin-top: 40px;
+    justify-content: center;
+  }
+  .yes-btn, .no-btn {
+    padding: 15px 40px;
+    font-size: 1.3em;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    font-weight: bold;
+    font-family: 'Press Start 2P', cursive;
+    transition: 0.2s;
+    box-shadow: 0 0 15px rgba(0,0,0,0.3);
+  }
+  .yes-btn {
+    background: #4CAF50;
+    color: white;
+  }
+  .yes-btn:hover {
+    background: #45a049;
+    transform: scale(1.15);
+  }
+  .no-btn {
+    background: #ff6699;
+    color: white;
+    position: relative;
+  }
+  .no-btn:hover {
+    background: #ff3366;
+  }
+</style>
+</head>
+<body>
+<script>
+  let globalAudio = null;
+
+  class Page {
+  constructor(title, background, gif, musicSrc, extraHTML="", alternateGifs=[]) {
+    this.title = title;
+    this.background = background;
+    this.gif = gif;
+    this.alternateGifs = alternateGifs;
+    this.currentGifIndex = 0;
+    this.musicSrc = musicSrc;
+    this.extraHTML = extraHTML;
+  }
+  render(nextPage) {
+    document.body.style.background = this.background;
+    
+
+    const hasYesNoButtons = this.extraHTML.includes("yes-no-container");
+    
+    document.body.innerHTML = `
+      <h1>${this.title}</h1>
+      <div class="gif-container"><img src="${this.gif}" alt="GIF"></div>
+      ${this.extraHTML}
+      ${nextPage && !hasYesNoButtons ? '<button class="next-btn"> Next </button>' : ''}
+    `;
+    
+
+    if (globalAudio) {
+      document.body.appendChild(globalAudio);
+    }
+    
+    this.addHearts();
+    
+
+    const yesBtn = document.querySelector(".yes-btn");
+    const noBtn = document.querySelector(".no-btn");
+    
+    if (yesBtn) {
+      yesBtn.onclick = () => {
+        if (nextPage) nextPage.render(pages[pages.indexOf(nextPage)+1]);
+      };
+    }
+    
+    if (noBtn) {
+      noBtn.onclick = () => {
+      
+        noBtn.style.position = "fixed";
+        const randomX = Math.random() * (window.innerWidth - 100);
+        const randomY = Math.random() * (window.innerHeight - 50);
+        noBtn.style.left = randomX + "px";
+        noBtn.style.top = randomY + "px";
+        
+
+        const h1 = document.querySelector("h1");
+        if (h1) {
+          h1.textContent = "What?! seriously??";
+        }
+        
+     
+        const h2 = document.querySelector("h2");
+        if (h2) {
+          h2.textContent = "You hurt my feelings";
+        }
+        
+        if (this.alternateGifs.length > 0) {
+          this.currentGifIndex = (this.currentGifIndex + 1) % this.alternateGifs.length;
+          const gifImg = document.querySelector(".gif-container img");
+          if (gifImg) {
+            gifImg.src = this.alternateGifs[this.currentGifIndex];
+          }
+        }
+      };
+    }
+    
+    if (nextPage && !hasYesNoButtons) {
+      document.querySelector(".next-btn").onclick = () => nextPage.render(pages[pages.indexOf(nextPage)+1]);
+    }
+
+   
+    if (this.musicSrc && !globalAudio) {
+      this.addMusic();
+    }
+  }
+  addHearts() {
+    for (let i = 0; i < 20; i++) {
+      let heart = document.createElement("div");
+      heart.className = "heart";
+      heart.textContent = "❤️";
+      heart.style.left = Math.random() * 100 + "vw";
+      heart.style.animationDuration = (3 + Math.random() * 5) + "s";
+      document.body.appendChild(heart);
+    }
+  }
+  addMusic() {
+    globalAudio = document.createElement("audio");
+    globalAudio.src = this.musicSrc;
+    globalAudio.autoplay = true;
+    document.body.appendChild(globalAudio);
+  }
+}
+
+
+let pages = [
+  new Page("Hello Sweetie!",
+    "linear-gradient(135deg, #ff9a9e, #fad0c4, #fbc2eb)",
+    "https://media.tenor.com/d8WuhIW_0c4AAAAm/excited-molang.webp"
+  ),
+
+  new Page("Before we start.",
+    "linear-gradient(135deg, #fbc2eb, #a6c1ee)",
+    "https://media.tenor.com/RUirV7Sgg2AAAAAm/romantice-cat.webp",
+    "A Letter [vUeagg6iJxk].mp3",   
+    `<h2>Will you be my valentine?</h2>
+     <div class="yes-no-container">
+       <button class="yes-btn">YES 💚</button>
+       <button class="no-btn">NO 💔</button>
+     </div>`,
+    [
+      "https://media.tenor.com/lLhOcgJ4X-wAAAAm/kh%C3%B3c.webp",
+      "https://media.tenor.com/VXY0JymhPcIAAAAm/cry.webp",
+      "https://media.tenor.com/b05cSfPU2VkAAAAm/sad-dp.webp"
+    ]
+  ),
+
+  new Page("Yippiee!",
+    "linear-gradient(135deg, #ffdde1, #ee9ca7)",
+    "https://media.tenor.com/5nSKlBlwdkIAAAAm/cat.webp"
+  ),
+
+  new Page("I love you so much!",
+    "linear-gradient(135deg, #fbc2eb, #a6c1ee)",
+    "https://media.tenor.com/Zrr4L_Wd4JkAAAAm/bubu-rub-bubu-love-dudu.webp",
+    null,
+    `<h2>I'm gonna hug you now!</h2>`
+  )
+];
+
+
+
+pages[0].render(pages[1]);
+</script>
+</body>
+</html>
